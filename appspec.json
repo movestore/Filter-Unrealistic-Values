@@ -2,76 +2,170 @@
   "version": "1.2",
   "settings": [
     {
-      "id": "sdk",
-      "name": "The name of the MoveApps SDK",
-      "description": "Showcase requesting a string input from the users of your app.",
-      "defaultValue": "MoveApps SDK",
+      "id": "attr",
+      "name": "Data Attribute",
+      "description": "The event attribute to check (see the Event Attributes in the Output Details of the previous App). Only its unrealistic values are replaced; events are never removed (use the App 'Remove Outliers' for that). Track attributes cannot be used.",
+      "defaultValue": null,
       "type": "STRING"
     },
     {
-      "id": "year",
-      "name": "The year",
-      "description": "Insert description for the year setting setting",
-      "defaultValue": 2022,
-      "type": "INTEGER"
+      "id": "filter_con",
+      "name": "The value is unrealistic when it...",
+      "description": "'>', '>=', '<', '<=' and the range work only for numbers and timestamps; 'contains' works only for text. Values that are already NA are never treated as unrealistic.",
+      "defaultValue": "range",
+      "type": "DROPDOWN",
+      "options": [
+        {
+          "value": "range",
+          "displayText": "is outside the accepted range (minimum/maximum accepted value)"
+        },
+        {
+          "value": "%in%",
+          "displayText": "is one of these values (comma-separated)"
+        },
+        {
+          "value": "!%in%",
+          "displayText": "is not one of these values (comma-separated)"
+        },
+        {
+          "value": "==",
+          "displayText": "== (equals)"
+        },
+        {
+          "value": "!=",
+          "displayText": "!= (does not equal)"
+        },
+        {
+          "value": ">",
+          "displayText": "> (is greater than)"
+        },
+        {
+          "value": ">=",
+          "displayText": ">= (is greater than or equal to)"
+        },
+        {
+          "value": "<",
+          "displayText": "< (is less than)"
+        },
+        {
+          "value": "<=",
+          "displayText": "<= (is less than or equal to)"
+        },
+        {
+          "value": "contains",
+          "displayText": "contains this text (not case-sensitive)"
+        }
+      ]
     },
     {
-      "id": "auxiliary-file-a",
-      "name": "Personalization",
-      "description": "You can personalize the app by providing a file",
-      "type": "USER_FILE"
+      "id": "min_val",
+      "name": "Minimum accepted value (for 'is outside the accepted range')",
+      "description": "Only used for 'is outside the accepted range'. The minimum and maximum accepted values set the range of realistic values: values below the minimum or above the maximum are unrealistic; values equal to a limit are kept as realistic. Either limit can be left empty for no lower or upper limit. Numbers are read in the unit of the attribute (e.g. m/s for ground speed); timestamps must be in UTC in the format 'YYYY-mm-dd HH:MM:SS'.",
+      "defaultValue": null,
+      "type": "STRING"
+    },
+    {
+      "id": "max_val",
+      "name": "Maximum accepted value (for 'is outside the accepted range')",
+      "description": "Upper limit of the accepted range; leave empty for no upper limit. See 'Minimum accepted value' for details.",
+      "defaultValue": null,
+      "type": "STRING"
+    },
+    {
+      "id": "filter_val",
+      "name": "Value(s) (for all other conditions)",
+      "description": "Used for all conditions except 'is outside the accepted range': the value to compare with. For 'is one of' and 'is not one of', enter several values separated by commas (e.g. 'Z,B'). Numbers are read in the unit of the attribute (e.g. m/s for ground speed). Timestamps must be in UTC in the format 'YYYY-mm-dd HH:MM:SS'.",
+      "defaultValue": null,
+      "type": "STRING"
+    },
+    {
+      "id": "setto",
+      "name": "Adapt value to",
+      "description": "What replaces each unrealistic value. 'NA' (not available) is recommended: later Apps then simply ignore these values, while the other options are more subjective. 'mean' and 'median' use the mean or median of all realistic values of the attribute (numeric and timestamp attributes only). 'a fixed value' uses the value entered in 'Fixed value' below.",
+      "defaultValue": "NA",
+      "type": "DROPDOWN",
+      "options": [
+        {
+          "value": "NA",
+          "displayText": "NA (not available), recommended"
+        },
+        {
+          "value": "mean",
+          "displayText": "mean of the realistic values"
+        },
+        {
+          "value": "median",
+          "displayText": "median of the realistic values"
+        },
+        {
+          "value": "value",
+          "displayText": "a fixed value (enter it in 'Fixed value')"
+        }
+      ]
+    },
+    {
+      "id": "set_val",
+      "name": "Fixed value (for 'a fixed value')",
+      "description": "Only used when 'Adapt value to' is 'a fixed value': the value that replaces each unrealistic value. It must fit the attribute: a number in the unit of the attribute (e.g. m/s for ground speed), a timestamp in UTC in the format 'YYYY-mm-dd HH:MM:SS', or text.",
+      "defaultValue": null,
+      "type": "STRING"
+    },
+    {
+      "id": "add_flag",
+      "name": "Mark adapted values",
+      "description": "Tick to add the attribute '<Data Attribute>_adapted' to the data, which is TRUE for every event whose value was adapted by this App and FALSE otherwise.",
+      "defaultValue": false,
+      "type": "CHECKBOX"
     }
   ],
   "dependencies": {
     "R": [
       {
-        "name": "lubridate"
+        "name": "move2"
       },
       {
-        "remotes": "install_git('https://gitlab.com/bartk/move2.git')"
+        "name": "units"
+      },
+      {
+        "name": "bit64"
       }
     ]
   },
-  "providedAppFiles": [
-    {
-      "settingId": "auxiliary-file-a",
-      "from": "data/auxiliary/user-files/provided-app-files/auxiliary-file-a/sample.txt"
-    }
-  ],
   "license": {
     "key": "MIT"
   },
   "language": "eng",
   "keywords": [
-    "example",
-    "template"
+    "unrealistic",
+    "attribute",
+    "adapt",
+    "replace",
+    "clean",
+    "NA",
+    "mean",
+    "median",
+    "range"
   ],
   "people": [
     {
-      "firstName": "Charles",
+      "firstName": "Andrea",
       "middleInitials": null,
-      "lastName": "Darwin",
-      "email": "creator@example.com",
-      "roles": [
-        "author",
-        "creator"
-      ],
-      "orcid": null,
-      "affiliation": null,
-      "affiliationRor": null
-    }
-  ],
-  "funding": [
+      "lastName": "Kölzsch",
+      "email": "akoelzsch@ab.mpg.de",
+      "roles": ["compiler", "author", "creator"],
+      "orcid": "0000-0003-0193-1563",
+      "affiliation": "Max-Planck-Institute of Animal Behavior",
+      "affiliationRor": "https://ror.org/026stee22"
+    },
     {
-      "name": "funder name",
-      "comment": "grant for App"
-    }
-  ],
-  "references": [
-    {
-      "type": "IsDescribedBy",
-      "note": "Darwin, C. 1900. The creation. Journal XY. 1-2",
-      "url": "https://anylink.xyz"
+      "firstName": "Nafiseh",
+      "middleInitials": null,
+      "lastName": "Tavakol",
+      "email": "ntavakol@ab.mpg.de",
+      "roles": ["contributor"],
+      "orcid": "0000-0003-3674-4784",
+      "affiliation": "Max-Planck-Institute of Animal Behavior",
+      "affiliationRor": "https://ror.org/026stee22"
     }
   ]
 }
