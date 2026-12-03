@@ -1,54 +1,101 @@
-# Adapt/Filter Unrealistic Values
+# Name of App *(Give your app a short and informative title. Please adhere to our convention of Title Case without hyphens (e.g. My New App))*
 
 MoveApps
 
-Github repository: *github.com/movestore/Filter-Unrealistic-Values*
+Github repository: *github.com/yourAccount/Name-of-App* *(provide the link to the repository where the code of the App can be found)*
+
+*(Note: all text in italics are instructions for filling out this template. Please replace or delete them before publishing your App.)*
+
+*(Optional, but very helpful for Users: add here a screenshot or example figure of a typical result of the App, e.g. a plot, a map or a table. Save the image in the repository (e.g. in a folder `documentation/`) and include it with:*
+<p align="center">
+  <img alt="Screenshot of the Apps UI" src="documentation/screenshot_UI.png" width="600">
+</p>
+*)*
 
 ## Description
-Filters/Adapts your data according to a selected attribute and unrealistic value threshold and sets the attribute to a value that you set (or NULL) or deletes the complete events (localisations) for not being included in further analyses.
+*Enter here the short description of the App that might also be used when filling out the description during App submission to MoveApps. This text is directly presented to Users that look through the list of Apps when compiling Workflows.*
 
 ## Documentation
-For some calculations, unrealistic values of attributes make results less meaningfull. This App is meant to clean the data before, either (1) allowing to set attributes with unrealistic values to a user specified value, a mean or median value or NULL (= NA (not available), thus being excuded from average/duration etc. calcualtions) or (2) deleting complete events with unrealistic attribute values (set with parameter `delete`).
+*Enter here a detailed description of your App. What is it intended to be used for. Which steps of analyses are performed and how. Please be explicit about any detail that is important for use and understanding of the App and its outcomes. You might also refer to the sections below.*
 
-This Apps was developed to take biologically unsensibly large timelags from being used in e.g. cumulative durations of flight per day. Timelags were calculated with the Time Lag Between Locations App before this App in the workflow. However, the App can also be used for any other data attributes. Take care that data types fit.
+### Application scope
+#### Generality of App usability
+*State here if the App was developed for a specific species, taxon or taxonomic group, or to answer a specific question. How might it influence the scope and utility of the App. This information will help the user to understand why the App might be producing no or odd results.*
 
-### Input data
-move2 location object
+*Examples:*
 
-### Output data
-move2 location object
+This App was developed for any taxonomic group. 
+
+This App was developed using data of birds. 
+
+This App was developed using data of red deer. 
+
+This App was developed to identify kill sites, but can probably be used to identify any kind of location clusters like nests, dens or drinking holes.
+
+#### Required data properties
+*State here the required and/or optimal data properties for this App to perform properly.*
+
+*Examples:*
+
+This App is only applicable to data that reflect range resident behavior. 
+
+The data should have a fix rate of at least 1 location per 30 minutes. 
+
+The App should work for any kind of (location) data.
+
+### Input type
+*Indicate which type of input data the App requires.*
+
+*Example:* `move2::move2_loc`
+
+### Output type
+*Indicate which type of output data the App produces to be passed on to subsequent Apps.*
+
+*Example:* `move2::move2_loc`
 
 ### Artefacts
-none.
+*If the App creates artefacts (e.g. csv, pdf, jpeg, shapefiles, etc), please list them here and describe each.*
 
-### Settings
-**Data Attribute (`variab`):** Name of the required data attribute. Take care that this parameter also exists in the Event Attributes of the input data set. (Note that it is not possible to include Track Attributes. If this is important please let me know.)
+*Example:* `rest_overview.csv`: csv-file with Table of all rest site properties
 
-**Selection Relation (`rel`):** By this parameter the relation in the required property has to be selected. The possible values differ by parameter data type, only numeric and timestamps variables can relate by '==', '>' or '<'.
+### Settings 
+*Please list and define all settings/parameters that the App requires to be set by the App user, if necessary including their unit. Please first state the Setting name the user encounters in the Settings menu defined in the `appspec.json`, and between brackets the argument name used in the code of the R function, to be able to identify it quickly in the code if needed. Please also state the default value, if there is one.*
 
-**Selection Value (`valu`):** Unrealistic threshold value of the relation that the data set has to fullfill. In case of `rel` = 'is one of the following' commas have to be used to separate the possible values. In case of a timestamp parameter please use the timestamp format with year, month, day, hour, minute and second as in the example: '2021-06-23 09:34:00"
+*Example:* `Radius of resting site` (radius): Defined radius the animal has to stay in for a given duration of time for it to be considered resting site. Unit: `metres`. Default: `1000`.
 
-**Time variable? (`time`):** Please tick this parameter if your selected variable is a timestamp type, so that the App can properly work with it.
+### Changes in output data
+*Specify here how and if the App modifies the input data. Describe clearly what e.g. each additional column means.*
 
-**Delete event? (`delete`):** Select this option if, instead of unrealistic attribute values being set to a value (below), you want the complete event (localisation) deleted from the data set. Default FALSE.
+*Examples:*
 
-**Adapt value to (`setto`):** Insert here a value to which unrealistic attribute values shall be set. This can be any value (the data type must fit) or one of three generic options: NULL (NA = not available, then this value will not be used for future analysis steps in other Apps), 'mean' (mean value of all realistic attribute values) or 'median' (median value of all realistic attribute values).
+The App adds to the input data the columns `Max_dist` and `Avg_dist`. They contain the maximum distance to the provided focal location and the average distance to it over all locations. 
 
-### Most common errors
-Note that it is not possible to use Track Attributes in this App. If this is important please let me know with an issue here.
+The App filters the input data as selected by the user. 
 
+The output data is the outcome of the model applied to the input data. 
 
-### Null or error handling:
-**Setting `Data Attribute`:** If there is no event attribute with the name given here, an error will be returned.
+The input data remains unchanged.
 
-**Setting `Selection Relation`:** If none of the relation options are selected, an error will be returned. It has to be carefully considered that the selected relation fits with the data type of the selected variable. Only numeric and timestamps variables can relate by '==', '>' or '<'.
+### Errors and null handling
+*Please describe here the most common errors of the App: how they occur and the best ways of solving them. You can also indicate for settings, as well as for the input data, which behaviour the App is supposed to show in case of errors or NULL values/input, including possible errors that can happen if settings/parameters are improperly set. Add here also any other important information that you find the User should be aware of.*
 
-**Setting `Selection Value`:** If there is no value entered, an error will be returned. The data type of the entered value has to fit with the selected variable.
+*Examples:*
 
-**Setting `Time variable?`:** If the selected variable is a timestamp and it was not indicated here, the variable will be treated as a string of text and possibly not handled correctly, leading to errors. Similarly if your variable is not a timestamp and it is indicated here. Default is 'false'.
+**Setting `radius`:** If no radius AND no duration are given, the input data set is returned with a warning. If no radius is given (NULL), but a duration is defined then a default radius of 1000m = 1km is set. 
 
-**Setting `Delete event?`:** if all values are deleted, NULL output can be generated and lead to errors in the next App of the workflow.
+**Input data:** If the input data contain fewer than 3 locations per track, the App stops with an error message stating which tracks are affected.
 
-**Setting `Adapt value to`:** If the data types do not fit, an error will occur. Unsensible values might lead to unexpected results in further Apps.
+**Common error:** If the App is used on data with a very low fix rate, no resting sites are found and the App returns an empty data set. Adapt the settings `radius` and `duration` to the resolution of your data.
 
-**Data:** The full data set is returned.
+### Technical details
+*Optional, but recommended. Summarize here how the App works "under the hood", so that Users and developers can get a quick idea of the methods, dependencies and assumptions without having to read the code. Keep it short (a few sentences or bullet points) and mention only what is not already obvious from the sections above.*
+
+*Suggested points to cover:*
+
+- *The main library/package(s) the core calculation relies on, ideally naming the central function(s) (e.g. `move2`, `sf`, `amt`, `ctmm`, `lme4`).*
+- *The method or algorithm applied, and the reference/publication it is based on, if any.*
+- *Assumptions made in the code (e.g. the locations are assumed to be independent).*
+- *The level at which the data are processed (e.g. per track/individual, per track and year, on the whole data set at once).*
+- *Anything relevant for performance (e.g. runtime or memory increases strongly with the number of locations, parallelization).*
+- *Known simplifications or limitations of the implementation.*
+
