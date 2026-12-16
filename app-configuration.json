@@ -1,8 +1,10 @@
 {
-    "variab": "ground_speed",
-    "rel": ">",
-    "valu": 50,
-    "time": false,
-    "delete": false,
-    "setto": 55
+    "attr": "ground_speed",
+    "filter_con": "range",
+    "min_val": "0",
+    "max_val": "25",
+    "filter_val": null,
+    "setto": "NA",
+    "set_val": null,
+    "add_flag": false
 }

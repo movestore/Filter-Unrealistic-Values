@@ -1,54 +1,78 @@
-# Adapt/Filter Unrealistic Values
+# Adapt Unrealistic Values
 
 MoveApps
 
 Github repository: *github.com/movestore/Filter-Unrealistic-Values*
 
 ## Description
-Filters/Adapts your data according to a selected attribute and unrealistic value threshold and sets the attribute to a value that you set (or NULL) or deletes the complete events (localisations) for not being included in further analyses.
+Replaces unrealistic values of a selected event attribute with NA, the mean or median of the realistic values, or a value you choose.
 
 ## Documentation
-For some calculations, unrealistic values of attributes make results less meaningfull. This App is meant to clean the data before, either (1) allowing to set attributes with unrealistic values to a user specified value, a mean or median value or NULL (= NA (not available), thus being excuded from average/duration etc. calcualtions) or (2) deleting complete events with unrealistic attribute values (set with parameter `delete`).
+Tracking data sometimes contain values that cannot be true, for example a time gap of several days between two locations, or a speed that the animal can never reach. Such values distort later calculations, for example daily flight durations or average speeds.
 
-This Apps was developed to take biologically unsensibly large timelags from being used in e.g. cumulative durations of flight per day. Timelags were calculated with the Time Lag Between Locations App before this App in the workflow. However, the App can also be used for any other data attributes. Take care that data types fit.
+This App lets you pick one event attribute and describe which of its values are unrealistic, for example all values outside an accepted range, or values that are one of a list of known error codes. For every event with an unrealistic value, only that value is replaced. By default it is set to "not available", so that later Apps simply ignore it. The location itself and all its other information stay in the data, and all other events are left unchanged.
 
-### Input data
-move2 location object
+**Events are never removed, and removal is left to the App [Remove Outliers](https://www.moveapps.org/apps/browser/637ddbfe-96f6-414b-a4c8-54dfc63a1d89).**
 
-### Output data
-move2 location object
+You can also mark the events whose value was replaced, and you get a table of all replaced values and a plot of the values, so you can check the result.
+
+### Application scope
+#### Generality of App usability
+This App was developed for any taxonomic group and any kind of tracking data.
+
+#### Required data properties
+Any location data. The selected attribute must be an event attribute (numbers, timestamps or text), not a track attribute.
+
+### Input type
+`move2::move2_loc`
+
+### Output type
+`move2::move2_loc`
 
 ### Artefacts
-none.
+`adapted_values.csv`: table of all replaced values, with the track, the timestamp, the attribute, the old value and the new value. If no value was replaced, the table only contains the column names.
+
+`<attribute>_distribution.png`: histogram of the original values of the selected attribute, with the unrealistic (adapted) values in red, the realistic ones in grey, the accepted limits or values as red dashed lines, and the number of realistic and adapted values. Only produced for numeric and timestamp attributes.
 
 ### Settings
-**Data Attribute (`variab`):** Name of the required data attribute. Take care that this parameter also exists in the Event Attributes of the input data set. (Note that it is not possible to include Track Attributes. If this is important please let me know.)
+`Data Attribute` (`attr`): the event attribute to check, spelled as in the data. Default: none, must be set.
 
-**Selection Relation (`rel`):** By this parameter the relation in the required property has to be selected. The possible values differ by parameter data type, only numeric and timestamps variables can relate by '==', '>' or '<'.
+`The value is unrealistic when it...` (`filter_con`): the condition that marks a value as unrealistic. Default: `is outside the accepted range`.
+- `is outside the accepted range`: below the minimum or above the maximum accepted value (numbers and timestamps only).
+- `is one of` / `is not one of these values`: compared with the comma-separated list in `Value(s)`.
+- `==`, `!=`, `>`, `>=`, `<`, `<=`: compared with `Value(s)` (`>`, `>=`, `<`, `<=` for numbers and timestamps only).
+- `contains this text`: contains the text in `Value(s)`, not case-sensitive (text only).
 
-**Selection Value (`valu`):** Unrealistic threshold value of the relation that the data set has to fullfill. In case of `rel` = 'is one of the following' commas have to be used to separate the possible values. In case of a timestamp parameter please use the timestamp format with year, month, day, hour, minute and second as in the example: '2021-06-23 09:34:00"
+`Minimum accepted value` (`min_val`) and `Maximum accepted value` (`max_val`): limits of the accepted range; values equal to a limit are realistic, and either can be left empty. Default: empty.
 
-**Time variable? (`time`):** Please tick this parameter if your selected variable is a timestamp type, so that the App can properly work with it.
+`Value(s)` (`filter_val`): the value or comma-separated values for all other conditions. Default: empty.
 
-**Delete event? (`delete`):** Select this option if, instead of unrealistic attribute values being set to a value (below), you want the complete event (localisation) deleted from the data set. Default FALSE.
+Numbers are read in the unit of the attribute (e.g. m/s for ground speed); timestamps must be in UTC, `YYYY-mm-dd HH:MM:SS`.
 
-**Adapt value to (`setto`):** Insert here a value to which unrealistic attribute values shall be set. This can be any value (the data type must fit) or one of three generic options: NULL (NA = not available, then this value will not be used for future analysis steps in other Apps), 'mean' (mean value of all realistic attribute values) or 'median' (median value of all realistic attribute values).
+`Adapt value to` (`setto`): what replaces each unrealistic value: `NA` (recommended, later Apps ignore it), the `mean` or `median` of the realistic values (numbers and timestamps only), or `a fixed value`. Default: `NA`.
 
-### Most common errors
-Note that it is not possible to use Track Attributes in this App. If this is important please let me know with an issue here.
+`Fixed value` (`set_val`): the value used for `a fixed value`; it must fit the attribute. Default: empty.
 
+`Mark adapted values` (`add_flag`): adds the attribute `<Data Attribute>_adapted`. Default: `false`.
 
-### Null or error handling:
-**Setting `Data Attribute`:** If there is no event attribute with the name given here, an error will be returned.
+### Changes in output data
+The unrealistic values of the selected attribute are replaced as set in `Adapt value to`.
 
-**Setting `Selection Relation`:** If none of the relation options are selected, an error will be returned. It has to be carefully considered that the selected relation fits with the data type of the selected variable. Only numeric and timestamps variables can relate by '==', '>' or '<'.
+If `Mark adapted values` is ticked, the event attribute `<Data Attribute>_adapted` is added: `TRUE` where the value was replaced, `FALSE` otherwise. If this attribute already exists from an earlier run of this App, newly replaced values are added to it.
 
-**Setting `Selection Value`:** If there is no value entered, an error will be returned. The data type of the entered value has to fit with the selected variable.
+### Errors and null handling
+**Setting `Data Attribute`:** small spelling differences (upper/lower case, spaces, dots or hyphens, e.g. `ground.speed` for `ground_speed`) are corrected, with a warning in the logs. Otherwise, an unknown name stops the App with an error suggesting similar names ("Did you mean ...?"). The timestamp and track ID attributes cannot be adapted.
 
-**Setting `Time variable?`:** If the selected variable is a timestamp and it was not indicated here, the variable will be treated as a string of text and possibly not handled correctly, leading to errors. Similarly if your variable is not a timestamp and it is indicated here. Default is 'false'.
+**Other settings:** the App stops with an error if the condition does not fit the attribute type (e.g. `>` on text, `contains` on numbers), if a needed value is missing or invalid, if the minimum is larger than the maximum, or if `mean`/`median` is used on text.
 
-**Setting `Delete event?`:** if all values are deleted, NULL output can be generated and lead to errors in the next App of the workflow.
+**Logs:** before adapting, the App logs an overview of the attribute (range or most frequent values, number of NA). It warns if a given value does not occur in the data, or if all values are unrealistic, which usually means a wrong unit, limit or list.
 
-**Setting `Adapt value to`:** If the data types do not fit, an error will occur. Unsensible values might lead to unexpected results in further Apps.
+**NA values** are never treated as unrealistic. If no value is unrealistic, the data are returned unchanged. If the input data contain no locations, the App returns NULL.
 
-**Data:** The full data set is returned.
+**Common error:** a threshold in another unit than the attribute's (e.g. km/h instead of m/s). Check the unit in the logs and the distribution plot.
+
+### Technical details
+- Built on `move2` and `units` (`bit64` for 64-bit whole numbers such as IDs).
+- The whole data set is processed at once; mean and median are calculated over all tracks together.
+- Replacement values keep the unit, time zone or type of the attribute; for categories a new level is added if needed.
+- No events are added or removed; their order, coordinates, projection and time zone are not changed.
